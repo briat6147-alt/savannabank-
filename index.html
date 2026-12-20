@@ -1,127 +1,340 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SavannaBank Demo — Personal & SME Portal</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <header class="topbar">
-      <div class="container topbar-inner">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">SB</span>
-          <div>
-            <strong>SavannaBank Demo</strong>
-            <small>Simulated Banking UI · Not affiliated with Equity Bank</small>
-          </div>
-        </div>
-        <nav class="nav-links" aria-label="Primary">
-          <a href="#accounts">Accounts</a>
-          <a href="#transfer">Transfer</a>
-          <a href="#activity">Activity</a>
-        </nav>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SavannaBank Demo — Personal & SME Portal</title>
+  <style>
+    :root {
+      --bg: #f5f2ec;
+      --card: #ffffff;
+      --ink: #1e1b18;
+      --muted: #6b645c;
+      --accent: #7a1c12;
+      --border: #e5dfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header, .top-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin-bottom: 20px;
+    }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+    }
+    .balance { font-size: 1.6rem; font-weight: 700; margin: 6px 0; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+    input, select {
+      width: 100%; padding: 10px 12px; margin-top: 4px;
+      border: 1px solid var(--border); border-radius: 8px; font-size: 1rem;
+    }
+    button {
+      padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); cursor: pointer; font-weight: 600;
+    }
+    button.primary {
+      width: 100%; margin-top: 16px; background: var(--accent);
+      color: #fff; border-color: var(--accent);
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tx {
+      border-bottom: 1px solid var(--border); padding: 10px 0;
+      display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem;
+    }
+    .tx:last-child { border-bottom: none; }
+    .error { color: var(--accent); font-size: 0.85rem; margin-top: 8px; min-height: 1.2em; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <strong>SB · SavannaBank Demo</strong>
+        <div style="font-size:0.85rem;color:var(--muted)">Simulated Banking UI · Local Data Only · Never enter real credentials</div>
+      </div>
+      <div class="actions no-print">
+        <button id="seedBtn" type="button">Add KSh 25,000 Demo Funds</button>
+        <button id="resetBtn" type="button">Reset Demo</button>
+        <button id="exportBtn" type="button">Export CSV</button>
       </div>
     </header>
 
-    <main class="container">
-      <section class="hero">
-        <div>
-          <span class="pill">Demo Environment · Local Data Only</span>
-          <h1>Everyday banking prototype</h1>
-          <p>
-            Simulate KSh balances, transfers, paybill references, and receipts in your browser.
-            Never enter real bank credentials, PINs, or OTPs.
-          </p>
+    <div class="top-bar card">
+      <div>
+        <div style="font-size:0.85rem;color:var(--muted)">Total Held Balance</div>
+        <div id="totalBalance" class="balance">KSh 0</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:0.85rem;color:var(--muted)">Paybills settled</div>
+        <div id="paybillsSettled" style="font-weight:700">KSh 0</div>
+      </div>
+    </div>
+
+    <section class="grid-3">
+      <div class="card">
+        <div style="font-size:0.8rem;color:var(--muted)">Current Account</div>
+        <h2>Everyday KSh</h2>
+        <div id="bal-everyday" class="balance">KSh 0</div>
+        <div style="font-size:0.85rem;color:var(--muted)">Acct ··· 4821</div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.8rem;color:var(--muted)">Savings</div>
+        <h2>Goal Vault</h2>
+        <div id="bal-vault" class="balance">KSh 0</div>
+        <div style="font-size:0.85rem;color:var(--muted)">Acct ··· 9034</div>
+      </div>
+      <div class="card">
+        <div style="font-size:0.8rem;color:var(--muted)">Wallet Bridge</div>
+        <h2>Mobile Money Demo</h2>
+        <div id="bal-mobile" class="balance">KSh 0</div>
+        <div style="font-size:0.85rem;color:var(--muted)">2547XXXXXXXX</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <form id="transferForm" class="card no-print">
+        <h2>Simulated Transfer &amp; Paybill</h2>
+
+        <label for="fromAccount">From Account</label>
+        <select id="fromAccount">
+          <option value="everyday">Everyday KSh</option>
+          <option value="vault">Goal Vault</option>
+        </select>
+
+        <label for="destType">Destination Type</label>
+        <select id="destType">
+          <option value="mobile">Mobile Money (Demo)</option>
+          <option value="paybill">Paybill / Till (Demo)</option>
+          <option value="vault">Move to Goal Vault</option>
+        </select>
+
+        <label id="refLabel" for="reference">Recipient / Paybill Reference</label>
+        <input id="reference" type="text" placeholder="e.g. 0712345678 or 247247" />
+
+        <label for="amount">Amount (KSh)</label>
+        <input id="amount" type="number" min="1" step="1" value="1500" required />
+
+        <div id="formError" class="error" role="alert"></div>
+        <button class="primary" type="submit">Post Demo Transfer</button>
+      </form>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="margin:0">Recent Demo Activity</h2>
+          <button id="printBtn" class="no-print" type="button">Print</button>
         </div>
-        <div class="hero-card">
-          <span>Total Held Balance</span>
-          <strong id="totalBalance">KSh 0</strong>
-          <small id="billsSummary" class="muted">Paybills settled: KSh 0</small>
-          <div class="row-gap">
-            <button type="button" class="btn" id="resetDemoBtn">Reset Demo</button>
-            <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+        <div id="activityList" style="margin-top:12px"></div>
+      </section>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "savannabank_demo_state_v1";
+
+    const DEFAULT_STATE = {
+      balances: { everyday: 0, vault: 0, mobile: 0 },
+      paybillsSettled: 0,
+      activity: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          balances: {
+            everyday: Number(parsed.balances?.everyday) || 0,
+            vault: Number(parsed.balances?.vault) || 0,
+            mobile: Number(parsed.balances?.mobile) || 0
+          },
+          paybillsSettled: Number(parsed.paybillsSettled) || 0,
+          activity: Array.isArray(parsed.activity) ? parsed.activity : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatKsh(n) {
+      return `KSh ${Number(n).toLocaleString("en-KE")}`;
+    }
+
+    function render() {
+      const { everyday, vault, mobile } = state.balances;
+      document.getElementById("bal-everyday").textContent = formatKsh(everyday);
+      document.getElementById("bal-vault").textContent = formatKsh(vault);
+      document.getElementById("bal-mobile").textContent = formatKsh(mobile);
+      document.getElementById("totalBalance").textContent = formatKsh(everyday + vault + mobile);
+      document.getElementById("paybillsSettled").textContent = formatKsh(state.paybillsSettled);
+
+      const list = document.getElementById("activityList");
+      if (!state.activity.length) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:0.9rem">No simulated transactions yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.activity.map(tx => `
+        <div class="tx">
+          <div>
+            <strong>${escapeHtml(tx.label)}</strong>
+            <div style="font-size:0.8rem;color:var(--muted)">${escapeHtml(tx.ref)} · ${escapeHtml(tx.timestamp)}</div>
           </div>
+          <div style="font-weight:700;white-space:nowrap">${formatKsh(tx.amount)}</div>
         </div>
-      </section>
+      `).join("");
+    }
 
-      <section id="accounts" class="grid-3">
-        <article class="card">
-          <span class="tag">Current Account</span>
-          <h3>Everyday KSh</h3>
-          <p class="balance" id="balChecking">KSh 0</p>
-          <small>Acct ··· 4821</small>
-        </article>
-        <article class="card">
-          <span class="tag">Savings</span>
-          <h3>Goal Vault</h3>
-          <p class="balance" id="balSavings">KSh 0</p>
-          <small>Acct ··· 9034</small>
-        </article>
-        <article class="card">
-          <span class="tag">Wallet Bridge</span>
-          <h3>Mobile Money Demo</h3>
-          <p class="balance" id="balWallet">KSh 0</p>
-          <small>2547XXXXXXXX</small>
-        </article>
-      </section>
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
 
-      <section class="split">
-        <div id="transfer" class="card">
-          <h2>Simulated Transfer & Paybill</h2>
-          <form id="transferForm" class="stack">
-            <label>
-              From Account
-              <select id="fromAccount">
-                <option value="checking">Everyday KSh</option>
-                <option value="savings">Goal Vault</option>
-              </select>
-            </label>
-            <label>
-              Destination Type
-              <select id="destType">
-                <option value="wallet">Mobile Money (Demo)</option>
-                <option value="paybill">Paybill / Till (Demo)</option>
-                <option value="account">Move to Goal Vault</option>
-              </select>
-            </label>
-            <label>
-              Recipient / Paybill Reference
-              <input
-                id="recipientInput"
-                type="text"
-                maxlength="64"
-                placeholder="e.g. 0712345678 or 247247"
-                required
-              />
-            </label>
-            <label>
-              Amount (KSh)
-              <input
-                id="amountInput"
-                type="number"
-                min="1"
-                max="150000"
-                step="1"
-                placeholder="1500"
-                required
-              />
-            </label>
-            <button type="submit" class="btn">Post Demo Transfer</button>
-          </form>
-          <p id="statusMsg" class="status" role="status" hidden></p>
-        </div>
+    const destTypeEl = document.getElementById("destType");
+    const refInput = document.getElementById("reference");
+    const refLabel = document.getElementById("refLabel");
+    const formError = document.getElementById("formError");
 
-        <div id="activity" class="card">
-          <div class="activity-head">
-            <h2>Recent Demo Activity</h2>
-            <button type="button" class="btn btn-secondary btn-sm" id="printBtn">Print</button>
-          </div>
-          <ul id="txList" class="tx-list"></ul>
-        </div>
-      </section>
-    </main>
+    function syncDestUi() {
+      const type = destTypeEl.value;
+      if (type === "vault") {
+        refInput.disabled = true;
+        refInput.value = "";
+        refInput.placeholder = "Not required for Goal Vault";
+        refLabel.textContent = "Recipient / Paybill Reference (Optional)";
+      } else if (type === "paybill") {
+        refInput.disabled = false;
+        refInput.placeholder = "e.g. 247247 / Account Ref";
+        refLabel.textContent = "Paybill / Till Reference";
+      } else {
+        refInput.disabled = false;
+        refInput.placeholder = "e.g. 0712345678";
+        refLabel.textContent = "Mobile Money Recipient";
+      }
+    }
 
-    <script src="app.js"></script>
-  </body>
+    destTypeEl.addEventListener("change", syncDestUi);
+
+    document.getElementById("transferForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      formError.textContent = "";
+
+      const from = document.getElementById("fromAccount").value;
+      const dest = destTypeEl.value;
+      const ref = refInput.value.trim();
+      const amount = Math.floor(Number(document.getElementById("amount").value));
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        formError.textContent = "Enter a valid amount greater than 0.";
+        return;
+      }
+      if (from === "vault" && dest === "vault") {
+        formError.textContent = "Select Everyday KSh to move funds into Goal Vault.";
+        return;
+      }
+      if (dest !== "vault" && !ref) {
+        formError.textContent = "Enter a recipient number or paybill reference.";
+        return;
+      }
+      if (state.balances[from] < amount) {
+        formError.textContent = "Insufficient demo balance. Click 'Add KSh 25,000 Demo Funds' to test.";
+        return;
+      }
+
+      state.balances[from] -= amount;
+      let label = "";
+
+      if (dest === "mobile") {
+        state.balances.mobile += amount;
+        label = `${from === "everyday" ? "Everyday KSh" : "Goal Vault"} → Mobile Money`;
+      } else if (dest === "paybill") {
+        state.paybillsSettled += amount;
+        label = `${from === "everyday" ? "Everyday KSh" : "Goal Vault"} → Paybill`;
+      } else {
+        state.balances.vault += amount;
+        label = "Everyday KSh → Goal Vault";
+      }
+
+      state.activity.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        label,
+        ref: dest === "vault" ? "Goal Vault 9034" : ref,
+        amount,
+        timestamp: new Date().toLocaleString()
+      });
+
+      saveState();
+      render();
+      refInput.value = "";
+    });
+
+    document.getElementById("seedBtn").addEventListener("click", () => {
+      state.balances.everyday += 25000;
+      state.activity.unshift({
+        id: String(Date.now()),
+        label: "Demo Top-Up → Everyday KSh",
+        ref: "LOCAL-SEED",
+        amount: 25000,
+        timestamp: new Date().toLocaleString()
+      });
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      formError.textContent = "";
+      syncDestUi();
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const rows = [
+        ["Timestamp", "Description", "Reference", "Amount (KSh)"],
+        ...state.activity.map(tx => [tx.timestamp, tx.label, tx.ref, tx.amount])
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "savannabank-demo-activity.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    syncDestUi();
+    render();
+  </script>
+</body>
 </html>
