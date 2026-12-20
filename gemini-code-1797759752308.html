@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SavannaBank Demo — Personal & SME Portal</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">SB</span>
+          <div>
+            <strong>SavannaBank Demo</strong>
+            <small>Simulated Banking UI · Not affiliated with Equity Bank</small>
+          </div>
+        </div>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#accounts">Accounts</a>
+          <a href="#transfer">Transfer</a>
+          <a href="#activity">Activity</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div>
+          <span class="pill">Demo Environment · Local Data Only</span>
+          <h1>Everyday banking prototype</h1>
+          <p>
+            Simulate KSh balances, transfers, paybill references, and receipts in your browser.
+            Never enter real bank credentials, PINs, or OTPs.
+          </p>
+        </div>
+        <div class="hero-card">
+          <span>Total Held Balance</span>
+          <strong id="totalBalance">KSh 0</strong>
+          <small id="billsSummary" class="muted">Paybills settled: KSh 0</small>
+          <div class="row-gap">
+            <button type="button" class="btn" id="resetDemoBtn">Reset Demo</button>
+            <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="accounts" class="grid-3">
+        <article class="card">
+          <span class="tag">Current Account</span>
+          <h3>Everyday KSh</h3>
+          <p class="balance" id="balChecking">KSh 0</p>
+          <small>Acct ··· 4821</small>
+        </article>
+        <article class="card">
+          <span class="tag">Savings</span>
+          <h3>Goal Vault</h3>
+          <p class="balance" id="balSavings">KSh 0</p>
+          <small>Acct ··· 9034</small>
+        </article>
+        <article class="card">
+          <span class="tag">Wallet Bridge</span>
+          <h3>Mobile Money Demo</h3>
+          <p class="balance" id="balWallet">KSh 0</p>
+          <small>2547XXXXXXXX</small>
+        </article>
+      </section>
+
+      <section class="split">
+        <div id="transfer" class="card">
+          <h2>Simulated Transfer & Paybill</h2>
+          <form id="transferForm" class="stack">
+            <label>
+              From Account
+              <select id="fromAccount">
+                <option value="checking">Everyday KSh</option>
+                <option value="savings">Goal Vault</option>
+              </select>
+            </label>
+            <label>
+              Destination Type
+              <select id="destType">
+                <option value="wallet">Mobile Money (Demo)</option>
+                <option value="paybill">Paybill / Till (Demo)</option>
+                <option value="account">Move to Goal Vault</option>
+              </select>
+            </label>
+            <label>
+              Recipient / Paybill Reference
+              <input
+                id="recipientInput"
+                type="text"
+                maxlength="64"
+                placeholder="e.g. 0712345678 or 247247"
+                required
+              />
+            </label>
+            <label>
+              Amount (KSh)
+              <input
+                id="amountInput"
+                type="number"
+                min="1"
+                max="150000"
+                step="1"
+                placeholder="1500"
+                required
+              />
+            </label>
+            <button type="submit" class="btn">Post Demo Transfer</button>
+          </form>
+          <p id="statusMsg" class="status" role="status" hidden></p>
+        </div>
+
+        <div id="activity" class="card">
+          <div class="activity-head">
+            <h2>Recent Demo Activity</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="printBtn">Print</button>
+          </div>
+          <ul id="txList" class="tx-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
